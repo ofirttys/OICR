@@ -1,0 +1,356 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>OTC Decision Mapping</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one vertical care pathway (same 10 steps as the Reach diagram); decision exits branch to a right column; the decision-aid study window is a tinted band spanning steps 5–7. */
+:root {
+  --bg: #f6f7fa;
+  --surface: #ffffff;
+  --ink: #1a1e29;
+  --muted: #586074;
+  --line: #d6dbe6;
+  --onc: #2459c4;
+  --pag: #b8306f;
+  --rei: #1d7f55;
+  --collab: #6a47bd;
+  --decide: #b86a00;
+  --assess: #0b6c84;
+  --da-bg: #1a1e29;
+  --da-fg: #f6f7fa;
+  --window: #eaf3f6;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c; --surface: #1b1f29; --ink: #e9ecf3; --muted: #a3abbd; --line: #2f3545;
+    --onc: #6e9ef5; --pag: #ee6fa8; --rei: #4cc28c; --collab: #a58cf2; --decide: #f0a53a; --assess: #4fc3dc;
+    --da-bg: #e9ecf3; --da-fg: #12151c; --window: #15252b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c; --surface: #1b1f29; --ink: #e9ecf3; --muted: #a3abbd; --line: #2f3545;
+  --onc: #6e9ef5; --pag: #ee6fa8; --rei: #4cc28c; --collab: #a58cf2; --decide: #f0a53a; --assess: #4fc3dc;
+  --da-bg: #e9ecf3; --da-fg: #12151c; --window: #15252b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 56px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+
+header h1 { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+.eyebrow { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+header p.lede { margin: 0; color: var(--muted); max-width: 66ch; }
+
+/* At a glance */
+.glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.glance div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.glance b { display: block; font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; }
+.glance .d b { color: var(--decide); }
+.glance .a b { color: var(--ink); }
+.glance .t b { color: var(--assess); }
+.glance span { font-size: .85rem; color: var(--muted); }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.sw.diamond { border-radius: 2px; transform: rotate(45deg); width: 10px; height: 10px; }
+.sw.sq { border-radius: 3px; }
+
+/* Pathway */
+.pathway { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 28px; position: relative; }
+.main { position: relative; padding: 8px 0 8px 60px; min-width: 0; }
+.main::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.row:first-child .main::before { top: 50%; }
+.row:last-child .main::before { bottom: 50%; }
+
+.badge {
+  position: absolute; left: 4px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: .95rem;
+  color: var(--surface); z-index: 1;
+}
+.onc .badge { background: var(--onc); }
+.pag .badge { background: var(--pag); }
+.rei .badge { background: var(--rei); }
+.collab .badge { background: var(--collab); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.card h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.card p { margin: 4px 0 0; font-size: .88rem; color: var(--muted); }
+.team { display: inline-block; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; margin-bottom: 2px; }
+.onc .team { color: var(--onc); }
+.pag .team { color: var(--pag); }
+.rei .team { color: var(--rei); }
+.collab .team { color: var(--collab); }
+.collab .card { border-color: color-mix(in srgb, var(--collab) 45%, var(--line)); }
+
+/* Decision rows */
+.decision .badge {
+  border-radius: 5px; width: 30px; height: 30px; left: 7px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--decide);
+}
+.decision .badge i { transform: rotate(-45deg); font-style: normal; font-size: .78rem; }
+.decision .card {
+  background: color-mix(in srgb, var(--decide) 10%, var(--surface));
+  border: 1.5px solid color-mix(in srgb, var(--decide) 55%, var(--line));
+}
+.decision .card .team { color: var(--decide); }
+.yes { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font-size: .8rem; font-weight: 600; color: var(--ink); }
+.yes::before { content: "Yes ↓"; background: var(--ink); color: var(--surface); border-radius: 4px; padding: 1px 7px; font-size: .75rem; }
+
+.side { position: relative; display: flex; align-items: center; min-width: 0; padding-block: 8px; }
+.exit {
+  position: relative; width: 100%;
+  border: 1.5px dashed color-mix(in srgb, var(--decide) 60%, var(--line));
+  border-radius: 10px; padding: 10px 14px; font-size: .85rem; color: var(--muted);
+  background: var(--bg);
+}
+.exit::before {
+  content: ""; position: absolute; right: 100%; top: 50%; width: 28px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--decide) 60%, var(--line));
+}
+.exit b { color: var(--decide); display: block; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; }
+
+/* Assessment rows */
+.assess .badge {
+  border-radius: 8px; background: var(--surface); color: var(--assess);
+  border: 2px solid var(--assess); font-size: .85rem;
+}
+.assess .card { border: 1.5px dashed var(--assess); background: var(--surface); }
+.assess .card .team { color: var(--assess); }
+.who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.who span {
+  font-size: .78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--assess) 14%, var(--surface)); color: var(--assess);
+}
+
+/* Decision aid row */
+.da .badge { background: var(--da-bg); color: var(--da-fg); font-size: 1.05rem; }
+.da .card { background: var(--da-bg); color: var(--da-fg); border-color: var(--da-bg); padding: 16px 18px; }
+.da .card h3 { font-family: var(--font-display); font-size: 1.15rem; }
+.da .card p { color: color-mix(in srgb, var(--da-fg) 78%, var(--da-bg)); }
+.da .card .team { color: color-mix(in srgb, var(--da-fg) 70%, var(--da-bg)); }
+.options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.options span { border: 1px solid color-mix(in srgb, var(--da-fg) 40%, var(--da-bg)); border-radius: 6px; padding: 3px 10px; font-size: .8rem; font-weight: 600; }
+
+.side .note { font-size: .82rem; color: var(--muted); padding-left: 2px; }
+
+/* Study window band */
+.window {
+  background: var(--window); border-radius: 14px;
+  margin: 10px -14px; padding: 6px 14px 10px; position: relative;
+}
+.window-label {
+  font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700;
+  color: var(--assess); padding: 6px 0 2px 60px;
+}
+.window .row:first-child .main::before { top: 0; }
+.window .row:last-child .main::before { bottom: 0; }
+.window-label + .row .main::before { top: 0; }
+
+/* Summary table */
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.summary section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.summary h2 { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 10px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+th, td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 0; }
+td:first-child { font-weight: 700; white-space: nowrap; }
+td.d { color: var(--decide); }
+td.t { color: var(--assess); }
+
+footer { font-size: .8rem; color: var(--muted); }
+
+@media (max-width: 760px) {
+  header h1 { font-size: 1.6rem; }
+  .glance { grid-template-columns: 1fr; }
+  .summary { grid-template-columns: 1fr; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .side { padding: 0 0 8px 60px; }
+  .side:empty { display: none; }
+  .side::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .row:last-child .side::before { display: none; }
+  .exit::before { display: none; }
+  .window { margin-inline: -8px; padding-inline: 8px; }
+  .window-label { padding-left: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform .15s ease; }
+  .main .card:hover { transform: translateX(3px); }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">OTC care pathway · Adolescent decision aid</p>
+    <h1>Decision Mapping</h1>
+    <p class="lede">Where patients and families make decisions along the ovarian tissue cryopreservation (OTC) pathway, where the decision aid comparing oocyte freezing and OTC is introduced, and when patients and parents are assessed.</p>
+  </header>
+
+  <div class="glance">
+    <div class="d"><b>3</b><span>decision points for patients and families</span></div>
+    <div class="a"><b>1</b><span>decision aid, given after the paediatric gynaecology consultation</span></div>
+    <div class="t"><b>3 × 2</b><span>assessment points, each completed separately by patients and parents</span></div>
+  </div>
+
+  <div class="legend" aria-label="Legend">
+    <span><i class="sw" style="background:var(--onc)"></i>Oncology team</span>
+    <span><i class="sw" style="background:var(--pag)"></i>Paediatric &amp; adolescent gynaecology (PAG)</span>
+    <span><i class="sw" style="background:var(--rei)"></i>REI at MSF</span>
+    <span><i class="sw" style="background:var(--collab)"></i>MSF + PAG (collaborative)</span>
+    <span><i class="sw diamond" style="background:var(--decide)"></i>Decision point</span>
+    <span><i class="sw sq" style="background:var(--da-bg)"></i>Decision aid</span>
+    <span><i class="sw sq" style="border:2px solid var(--assess)"></i>Assessment point</span>
+  </div>
+
+  <div class="pathway">
+    <div class="row onc">
+      <div class="main"><span class="badge">1</span>
+        <div class="card"><span class="team">Oncology</span><h3>New diagnosis</h3><p>Patient with ovaries newly diagnosed with cancer, or requiring gonadotoxic treatment for a benign indication.</p></div>
+      </div><div class="side"></div>
+    </div>
+    <div class="row onc">
+      <div class="main"><span class="badge">2</span>
+        <div class="card"><span class="team">Oncology</span><h3>Fertility risk assessment</h3></div>
+      </div><div class="side"></div>
+    </div>
+    <div class="row onc">
+      <div class="main"><span class="badge">3</span>
+        <div class="card"><span class="team">Oncology</span><h3>Initial fertility risk discussion with primary oncologist</h3></div>
+      </div><div class="side"></div>
+    </div>
+
+    <div class="row decision">
+      <div class="main"><span class="badge"><i>D1</i></span>
+        <div class="card"><span class="team">Decision point 1</span><h3>Do we want to learn more and be referred to paediatric gynaecology?</h3><p>After hearing about the risk to fertility from the oncologist.</p><span class="yes">referral to PAG</span></div>
+      </div>
+      <div class="side"><div class="exit"><b>No</b>No PAG referral; proceeds to cancer therapy</div></div>
+    </div>
+
+    <div class="row onc">
+      <div class="main"><span class="badge">4</span>
+        <div class="card"><span class="team">Oncology</span><h3>Referred to paediatric gynaecology</h3></div>
+      </div><div class="side"></div>
+    </div>
+    <div class="row pag">
+      <div class="main"><span class="badge">5</span>
+        <div class="card"><span class="team">Paediatric gynaecology</span><h3>Consultation with paediatric gynaecology</h3></div>
+      </div><div class="side"></div>
+    </div>
+
+    <div class="window">
+      <div class="window-label">Decision aid evaluation window</div>
+
+      <div class="row assess">
+        <div class="main"><span class="badge">T1</span>
+          <div class="card"><span class="team">Assessment 1 · Baseline</span><h3>Before the decision aid</h3><p>After the PAG consultation, before the decision aid is introduced.</p><div class="who"><span>Patient</span><span>Parent</span></div></div>
+        </div><div class="side"><p class="note">Patients and parents complete separate assessments at every timepoint.</p></div>
+      </div>
+
+      <div class="row da">
+        <div class="main"><span class="badge">★</span>
+          <div class="card"><span class="team">Intervention</span><h3>Decision aid introduced</h3><p>Helps adolescents and families weigh fertility preservation options before meeting REI.</p><div class="options"><span>Oocyte freezing</span><span>Ovarian tissue cryopreservation (OTC)</span></div></div>
+        </div><div class="side"></div>
+      </div>
+
+      <div class="row assess">
+        <div class="main"><span class="badge">T2</span>
+          <div class="card"><span class="team">Assessment 2</span><h3>After the decision aid, before seeing REI</h3><div class="who"><span>Patient</span><span>Parent</span></div></div>
+        </div><div class="side"></div>
+      </div>
+
+      <div class="row decision">
+        <div class="main"><span class="badge"><i>D2</i></span>
+          <div class="card"><span class="team">Decision point 2</span><h3>Do we want to learn more and be referred to REI at MSF?</h3><p>After hearing from paediatric gynaecology and reviewing the decision aid.</p><span class="yes">referral to MSF</span></div>
+        </div>
+        <div class="side"><div class="exit"><b>No</b>No MSF referral; proceeds to cancer therapy</div></div>
+      </div>
+
+      <div class="row pag">
+        <div class="main"><span class="badge">6</span>
+          <div class="card"><span class="team">Paediatric gynaecology</span><h3>Referred to MSF</h3></div>
+        </div><div class="side"></div>
+      </div>
+      <div class="row rei">
+        <div class="main"><span class="badge">7</span>
+          <div class="card"><span class="team">REI at MSF</span><h3>Consultation at MSF</h3></div>
+        </div><div class="side"></div>
+      </div>
+
+      <div class="row assess">
+        <div class="main"><span class="badge">T3</span>
+          <div class="card"><span class="team">Assessment 3</span><h3>After the REI consultation</h3><div class="who"><span>Patient</span><span>Parent</span></div></div>
+        </div><div class="side"></div>
+      </div>
+    </div>
+
+    <div class="row decision">
+      <div class="main"><span class="badge"><i>D3</i></span>
+        <div class="card"><span class="team">Decision point 3</span><h3>Do we want to proceed with OTC?</h3><p>After hearing from the REI.</p><span class="yes">proceed with OTC</span></div>
+      </div>
+      <div class="side"><div class="exit"><b>No</b>Declines OTC; may choose oocyte freezing or no fertility preservation</div></div>
+    </div>
+
+    <div class="row rei">
+      <div class="main"><span class="badge">8</span>
+        <div class="card"><span class="team">REI at MSF</span><h3>Referred back to paediatric gynaecology to start the procedure</h3></div>
+      </div><div class="side"></div>
+    </div>
+    <div class="row pag">
+      <div class="main"><span class="badge">9</span>
+        <div class="card"><span class="team">Paediatric gynaecology</span><h3>Surgery booked and pre-procedural care</h3></div>
+      </div><div class="side"></div>
+    </div>
+    <div class="row collab">
+      <div class="main"><span class="badge">10</span>
+        <div class="card"><span class="team">MSF + paediatric gynaecology</span><h3>OTC surgical procedure, tissue processing and freezing</h3><p>Tissue harvested by paediatric gynaecology; processed and stored at MSF.</p></div>
+      </div><div class="side"></div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <section>
+      <h2>Decision points</h2>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>Between steps</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr><td class="d">D1</td><td>3 → 4</td><td>Learn more and be referred to PAG</td></tr>
+          <tr><td class="d">D2</td><td>5 → 6</td><td>Learn more and be referred to REI at MSF</td></tr>
+          <tr><td class="d">D3</td><td>7 → 8</td><td>Proceed with OTC</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2>Assessment points</h2>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>Timing</th><th>Completed by</th></tr></thead>
+        <tbody>
+          <tr><td class="t">T1</td><td>Before the decision aid (after PAG consultation)</td><td>Patient · Parent</td></tr>
+          <tr><td class="t">T2</td><td>After the decision aid, before REI consultation</td><td>Patient · Parent</td></tr>
+          <tr><td class="t">T3</td><td>After REI consultation</td><td>Patient · Parent</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <footer>Step numbering and team colours match the OTC Reach diagram.</footer>
+</div>
+
+</body></html>
